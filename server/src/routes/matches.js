@@ -1,27 +1,63 @@
 import { Router } from "express";
 import Ball from "../models/Ball.js";
 import { inningsState } from "../scorecard.js";
+import Prediction from "../models/Prediction.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
-  const last = await Ball.findOne({ matchId: "demo" }).sort({ seq: -1 }).lean();
-  const balls = last
-    ? await Ball.find({ matchId: "demo", game: last.game, innings: last.innings }).sort({ seq: 1 }).lean()
-    : [];
-  const { runs, wickets, overs, runRate } = inningsState(balls);
-  res.json({
-    matches: [{ id: "demo", name: "Kanpur vs Mumbai", status: "live",
-      innings: last?.innings ?? 1, runs, wickets, overs, runRate }],
-  });
+    const last = await Ball.findOne({ matchId: "demo" }).sort({ seq: -1 }).lean();
+    const balls = last
+        ? await Ball.find({ matchId: "demo", game: last.game, innings: last.innings }).sort({ seq: 1 }).lean()
+        : [];
+    const { runs, wickets, overs, runRate } = inningsState(balls);
+    res.json({
+        matches: [{
+            id: "demo", name: "Kanpur vs Mumbai", status: "live",
+            innings: last?.innings ?? 1, runs, wickets, overs, runRate
+        }],
+    });
 });
 
 router.get("/:id/balls", async (req, res) => {
-  const since = Number(req.query.since) || 0;
-  const balls = await Ball.find({ matchId: req.params.id, seq: { $gt: since } })
-    .sort({ seq: 1 })
-    .lean();
-  res.json({ balls });
+    const since = Number(req.query.since) || 0;
+    const balls = await Ball.find({ matchId: req.params.id, seq: { $gt: since } })
+        .sort({ seq: 1 })
+        .lean();
+    res.json({ balls });
+});
+
+router.post("/:id/predictions", requireAuth, async (req, res) => {
+    const { innings, over, bucket } = req.body ?? {};
+    const valid =
+        [1, 2].includes(innings) &&
+        Number.isInteger(over) && over >= 1 && over <= 20 &&
+        ["0-5", "6-10", "11+"].includes(bucket);
+    if (!valid) return res.status(400).json({ error: "Invalid innings, over or bucket" });
+
+    const matchId = req.params.id;
+    const last = await Ball.findOne({ matchId }).sort({ seq: -1 }).lean();
+    if (!last) return res.status(404).json({ error: "Match not found" });
+
+    const nextOver = innings === last.innings && over === last.over + 1;
+    const secondInningsStart = last.innings === 1 && innings === 2 && over === 1;
+    if (!nextOver && !secondInningsStart) {
+        return res.status(409).json({
+            error: "Predictions locked for this over",
+            open: { innings: last.innings, over: last.over + 1 },
+        });
+    }
+
+    try {
+        await Prediction.create({
+            matchId, game: last.game, userId: req.user.id, innings, over, bucket,
+        });
+        res.status(201).json({ innings, over, bucket });
+    } catch (err) {
+        if (err.code === 11000) return res.status(409).json({ error: "Already predicted" });
+        throw err;
+    }
 });
 
 export default router;
