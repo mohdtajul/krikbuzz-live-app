@@ -60,4 +60,16 @@ router.post("/:id/predictions", requireAuth, async (req, res) => {
     }
 });
 
+router.get("/:id/leaderboard", async (req, res) => {
+    const leaderboard = await Prediction.aggregate([
+        { $match: { matchId: req.params.id, points: { $ne: null } } },
+        { $group: { _id: "$userId", points: { $sum: "$points" } } }, // har user ka total
+        { $sort: { points: -1, _id: 1 } },
+        { $limit: 20 },
+        { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "user" } },
+        { $project: { _id: 0, name: { $first: "$user.name" }, points: 1 } },
+    ]);
+    res.json({ leaderboard });
+});
+
 export default router;
