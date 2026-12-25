@@ -10,6 +10,7 @@ const ballSchema = new mongoose.Schema({
   batter: String,
   bowler: String,
   runs: Number,     // extra run bhi isi mein
+  commentary: String,
   extra: { type: String, enum: ["wide", "noball", null], default: null },
   legal: Boolean,
   wicket: Boolean,

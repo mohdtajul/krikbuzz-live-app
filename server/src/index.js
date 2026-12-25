@@ -6,6 +6,7 @@ import { connectDB } from "./db.js";
 import { startSimulator } from "./simulator.js";
 import { initHub, broadcast } from "./hub.js";
 import { scorePredictions } from "./scoring.js";
+import { addCommentary } from "./commentary.js";
 
 
 const PORT = process.env.PORT || 4000;
@@ -16,6 +17,7 @@ try {
     server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
     initHub(server);
     await startSimulator((ball) => {
+        addCommentary(ball);
         broadcast("demo", ball);
         scorePredictions(ball).catch((err) => console.error("Scoring:", err.message));
     });

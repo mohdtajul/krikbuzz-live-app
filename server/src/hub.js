@@ -17,6 +17,12 @@ export function broadcast(matchId, ball) {
     }
 }
 
+export function sendToRoom(matchId, message) {
+    for (const ws of rooms.get(matchId) ?? []) {
+        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+    }
+}
+
 export function initHub(server) {
     const wss = new WebSocketServer({ server, path: "/ws" });
 
@@ -55,3 +61,5 @@ export function initHub(server) {
         }
     }, 30000);
 }
+
+export const viewerCount = (matchId) => rooms.get(matchId)?.size ?? 0;
