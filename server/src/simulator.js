@@ -42,7 +42,11 @@ export async function startSimulator(onBall = () => { }) {
     async function tick() {
         try {
             const data = nextBall(balls, game);
-            const saved = (await Ball.create({ ...data, seq: seq + 1 })).toObject();
+            const list = balls.filter((b) => b.game === data.game && b.innings === data.innings);
+            const { runs, wickets, overs, runRate } = inningsState([...list, data]);
+            const saved = (await Ball.create({
+                ...data, seq: seq + 1, score: { runs, wickets, overs, runRate },
+            })).toObject();
             if (saved.game !== game) { game = saved.game; balls = []; }
             seq = saved.seq;
             balls.push(saved);

@@ -14,7 +14,7 @@ router.get("/", async (req, res) => {
     const { runs, wickets, overs, runRate } = inningsState(balls);
     res.json({
         matches: [{
-            id: "demo", name: "Kanpur vs Mumbai", status: "live",
+            id: "demo", name: "Kanpur vs Mumbai", status: "live",lastSeq: last?.seq ?? 0,
             innings: last?.innings ?? 1, runs, wickets, overs, runRate
         }],
     });

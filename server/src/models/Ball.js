@@ -5,6 +5,7 @@ const ballSchema = new mongoose.Schema({
   seq: Number,      // hamesha badhta hai, kabhi reset nahi
   game: Number,     // demo match ka kaunsa loop
   innings: Number,
+  score: Object,
   over: Number,     // 1 se 20
   ball: Number,     // over mein legal ball number
   batter: String,
