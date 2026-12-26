@@ -48,4 +48,11 @@ router.post("/:id/chat", requireAuth, async (req, res) => {
     res.status(201).json(payload);
 });
 
+router.get("/:id/chat", async (req, res) => {
+    const list = await Message.find({ matchId: req.params.id }).sort({ createdAt: -1 }).limit(30).lean();
+    res.json({
+        messages: list.reverse().map((m) => ({ id: String(m._id), name: m.name, text: m.text })),
+    });
+});
+
 export default router;
