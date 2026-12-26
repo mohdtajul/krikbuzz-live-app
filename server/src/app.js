@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { fileURLToPath } from "node:url";
 
 import authRoutes from "./routes/auth.js";
 import matchRoutes from "./routes/matches.js";
@@ -22,5 +23,7 @@ app.use("/api/matches", askRoutes);
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
+app.use(express.static(fileURLToPath(new URL("../../client/dist", import.meta.url))));
 
 export default app;

@@ -47,7 +47,11 @@ export async function startSimulator(onBall = () => { }) {
             const saved = (await Ball.create({
                 ...data, seq: seq + 1, score: { runs, wickets, overs, runRate },
             })).toObject();
-            if (saved.game !== game) { game = saved.game; balls = []; }
+            if (saved.game !== game) {
+                game = saved.game;
+                balls = [];
+                await Ball.deleteMany({ matchId: "demo", game: { $lt: game - 5 } }); // sirf haal ke games rakho
+            }
             seq = saved.seq;
             balls.push(saved);
             onBall(saved);                               // yahan baad mein WebSocket judega
