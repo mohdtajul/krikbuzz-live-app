@@ -2,7 +2,6 @@ import { Router } from "express";
 import Ball from "../models/Ball.js";
 import { inningsState } from "../scorecard.js";
 import Prediction from "../models/Prediction.js";
-import { requireAuth } from "../middleware/auth.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { simulateBall } from "../simulator.js";
 
