@@ -1,5 +1,43 @@
-body { margin: 0; font-family: system-ui, sans-serif; background: #0f1426; color: #f2f4fa; }
-main { max-width: 480px; margin: auto; padding: 12px; }
-ul { list-style: none; padding: 0; }
-.card { background: #1b2340; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
-h1 { font-size: 3rem; margin: 0; }
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #0f1426;
+    color: #f2f4fa;
+}
+
+main {
+    max-width: 480px;
+    margin: auto;
+    padding: 12px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.card {
+    background: #1b2340;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+h1 {
+    font-size: 3rem;
+    margin: 0;
+}
+
+input,
+button {
+    font: inherit;
+    padding: 10px;
+    margin: 4px;
+    border-radius: 8px;
+    border: 0;
+}
+
+button {
+    background: #f7c948;
+    cursor: pointer;
+}
