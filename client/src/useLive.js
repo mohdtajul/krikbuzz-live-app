@@ -4,6 +4,7 @@ export function useLive() {
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
   const [status, setStatus] = useState("connecting");
+  const [chats, setChats] = useState([]);
 
   useEffect(() => {
     let ws, timer, lastSeq, stopped = false;
@@ -20,9 +21,16 @@ export function useLive() {
         }
         const protocol = location.protocol === "https:" ? "wss" : "ws";
         ws = new WebSocket(`${protocol}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
-        ws.onopen = () => setStatus("live");
+        ws.onopen = () => {
+  setStatus("live");
+  fetch("/api/matches/demo/chat")
+    .then((r) => r.json())
+    .then((d) => setChats(d.messages))
+    .catch(() => {});
+};
         ws.onmessage = (event) => {
           const msg = JSON.parse(event.data);
+          if (msg.type === "chat") setChats((old) => [...old, msg].slice(-30));
           if (msg.type === "ball") {
             lastSeq = msg.seq;
             setBalls((old) => [msg, ...old].slice(0, 30));
@@ -47,5 +55,5 @@ export function useLive() {
     return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, []);
 
-  return { match, balls, status };
+  return { match, balls, chats, status };
 }
