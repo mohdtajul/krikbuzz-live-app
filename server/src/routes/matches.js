@@ -3,6 +3,8 @@ import Ball from "../models/Ball.js";
 import { inningsState } from "../scorecard.js";
 import Prediction from "../models/Prediction.js";
 import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+import { simulateBall } from "../simulator.js";
 
 const router = Router();
 
@@ -14,7 +16,7 @@ router.get("/", async (req, res) => {
     const { runs, wickets, overs, runRate } = inningsState(balls);
     res.json({
         matches: [{
-            id: "demo", name: "Kanpur vs Mumbai", status: "live",lastSeq: last?.seq ?? 0,
+            id: "demo", name: "Kanpur vs Mumbai", status: "live", lastSeq: last?.seq ?? 0,
             innings: last?.innings ?? 1, runs, wickets, overs, runRate
         }],
     });
@@ -70,6 +72,13 @@ router.get("/:id/leaderboard", async (req, res) => {
         { $project: { _id: 0, name: { $first: "$user.name" }, points: 1 } },
     ]);
     res.json({ leaderboard });
+});
+
+router.post("/:id/simulate", requireAuth, requireRole("admin"), async (req, res) => {
+    if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
+    const ball = await simulateBall();
+    if (!ball) return res.status(503).json({ error: "Simulator not ready" });
+    res.json({ ball });
 });
 
 export default router;
