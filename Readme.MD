@@ -94,8 +94,7 @@ Status codes: `400` bad input, `401` not logged in, `403` wrong role, `409` dupl
 |---|---|
 | M1 Auth and roles | Done |
 | M2 Live feed and scorecard | Done |
-| M3 Realtime with replay | Done, not yet load-tested |
-| M4 Predictions and leaderboard | Done |
+| M3 Realtime with replay | Done, tested with 50 clients on the live link || M4 Predictions and leaderboard | Done |
 | M5 Chat, rate limit, moderation | Done |
 | M6 AI commentary and Ask | Done, within free-tier limits |
 | M7 Product quality | Basic responsive UI and states |
